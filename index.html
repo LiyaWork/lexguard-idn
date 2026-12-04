@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexGuard ID — Self-Check Kepatuhan Konten</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f3d5e;
+      --primary-hover: #092940;
+      --accent: #0d9488;
+      --high-bg: #fef2f2;
+      --high-border: #fecaca;
+      --high-text: #991b1b;
+      --med-bg: #fffbeb;
+      --med-border: #fde68a;
+      --med-text: #92400e;
+      --low-bg: #f0fdf4;
+      --low-border: #bbf7d0;
+      --low-text: #166534;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header.topbar {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 18px 24px;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .mode-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    main.container {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      main.container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .q-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .q-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .choice-btn.active-yes {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .choice-btn.active-no {
+      background: #e2e8f0;
+      color: var(--text);
+      border-color: #94a3b8;
+    }
+
+    .choice-btn.active-unsure {
+      background: var(--med-bg);
+      color: var(--med-text);
+      border-color: #f59e0b;
+    }
+
+    details.optional-text {
+      margin-top: 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+    }
+
+    details.optional-text summary {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details.optional-text p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 6px 0 10px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      background: #ffffff;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .result-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .copy-status {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    .risk-banner {
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid var(--low-border);
+      background: var(--low-bg);
+      color: var(--low-text);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .risk-banner.medium {
+      background: var(--med-bg);
+      border-color: var(--med-border);
+      color: var(--med-text);
+    }
+
+    .risk-banner.high {
+      background: var(--high-bg);
+      border-color: var(--high-border);
+      color: var(--high-text);
+    }
+
+    .risk-level {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .risk-score {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      white-space: nowrap;
+    }
+
+    .finding-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .finding-card {
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+    }
+
+    .finding-card.HIGH { border-left-color: #dc2626; }
+    .finding-card.MEDIUM { border-left-color: #d97706; }
+    .finding-card.LOW { border-left-color: #0d9488; }
+
+    .finding-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .finding-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .sev-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .HIGH .sev-tag { background: var(--high-bg); color: var(--high-text); border: 1px solid var(--high-border); }
+    .MEDIUM .sev-tag { background: var(--med-bg); color: var(--med-text); border: 1px solid var(--med-border); }
+    .LOW .sev-tag { background: var(--low-bg); color: var(--low-text); border: 1px solid var(--low-border); }
+
+    .law-ref {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .finding-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .finding-fix {
+      font-size: 0.8rem;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+
+    .disclaimer-box {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">SELF-CHECK MVP</span>
+        <div>
+          <h1>LexGuard ID — Self-Check Kepatuhan</h1>
+          <p>Indikator awal mandiri untuk kontenmu — ringan di browser &amp; tanpa API AI</p>
+        </div>
+      </div>
+      <div class="mode-pill">Mode: Questionnaire + Rule Ringan</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-label="Pertanyaan Self-Check">
+      <h2 class="card-title">1. Jawab Pertanyaan Singkat Ini</h2>
+      <p class="card-subtitle">Bisa dipakai meski kontenmu tidak punya caption tertulis.</p>
+
+      <div id="questionList" class="question-list"></div>
+
+      <details class="optional-text">
+        <summary>+ Opsional: Cek pola kata pada caption / script (Rule JS ringan)</summary>
+        <p>Tidak wajib diisi. Hanya mencocokkan pola kata &amp; format nomor dasar secara lokal di browser.</p>
+        <textarea id="optionalCaption" placeholder="Tempel caption atau narasi jika ingin sekalian dicek pola katanya..."></textarea>
+      </details>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="evalBtn">Lihat Hasil Self-Check</button>
+        <button type="button" class="btn-secondary" id="resetBtn">Reset Jawaban</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Hasil Self-Check">
+      <h2 class="card-title">2. Indikator Awal &amp; Saran</h2>
+      <p class="card-subtitle">Diperbarui otomatis setiap kali kamu memilih jawaban atau mengetik teks.</p>
+
+      <div class="result-toolbar">
+        <button type="button" class="btn-secondary" id="copyBtn">Salin Ringkasan</button>
+        <span class="copy-status" id="copyStatus" aria-live="polite"></span>
+      </div>
+
+      <div id="riskBanner" class="risk-banner">
+        <div>
+          <div class="risk-level" id="riskLevelText">Indikator Rendah</div>
+          <div id="riskSummaryText" style="font-size:0.82rem;">Belum ada pemicu dari jawaban atau pola teks dasar.</div>
+        </div>
+        <span class="risk-score" id="riskScoreBadge">Indikator: 0/100</span>
+      </div>
+
+      <div id="findingsContainer" class="finding-list"></div>
+
+      <div class="disclaimer-box">
+        <strong>Catatan:</strong> Ini indikator awal mandiri berbasis jawaban pengguna dan pola teks dasar—bukan nasihat hukum resmi, audit kepatuhan, maupun jaminan bebas moderasi platform.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: "paid_promo",
+        title: "Apakah konten ini dibayar, sponsor, endorsement, atau mempromosikan produk/jasa?",
+        hint: "Termasuk afiliasi, kirim produk gratis dengan kewajiban review, atau kerja sama berbayar.",
+        yesPoints: 15,
+        unsurePoints: 10,
+        severity: "LOW",
+        law: "Etika Pariwara Indonesia & Transparansi Iklan Digital",
+        desc: "Konten komersial perlu kejelasan hubungan promosi agar audiens tidak mengira murni opini pribadi.",
+        fix: "Sertakan penanda jelas seperti #Iklan, #Sponsor, atau fitur paid partnership platform."
+      },
+      {
+        id: "health_finance_claim",
+        title: "Apakah ada klaim hasil/khasiat/keuntungan (mis. sembuh, aman 100%, untung pasti)?",
+        hint: "Berlaku untuk ucapan lisan di video, teks di layar, maupun caption pada produk kesehatan atau keuangan.",
+        yesPoints: 35,
+        unsurePoints: 20,
+        severity: "HIGH",
+        law: "Aturan Promosi Produk (BPOM / Sektor Keuangan / Perlindungan Konsumen)",
+        desc: "Klaim berlebihan, jaminan hasil pasti, atau menyebut bebas efek samping/risiko tanpa dasar sangat rawan melanggar aturan.",
+        fix: "Hindari kata 'pasti', '100% aman', atau 'bebas risiko'; sesuaikan klaim dengan fakta/izin resmi dan sertakan risiko wajar."
+      },
+      {
+        id: "third_party_data",
+        title: "Apakah ada wajah, suara, nama, akun, nomor HP, atau data orang lain yang terlihat/terdengar?",
+        hint: "Termasuk rekaman sekitar, tangkapan layar chat, atau menyebut pihak tertentu.",
+        yesPoints: 25,
+        unsurePoints: 15,
+        severity: "MEDIUM",
+        law: "UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)",
+        desc: "Menampilkan identitas atau data pribadi pihak lain tanpa dasar yang sah dapat menimbulkan masalah privasi.",
+        fix: "Blur/samarkan data pribadi (nomor HP, alamat, NIK, akun/wajah yang tidak perlu) sebelum unggah."
+      },
+      {
+        id: "accusation_or_conflict",
+        title: "Apakah ada tuduhan, kritik tajam ke pihak/kelompok tertentu, atau bahasan isu sensitif?",
+        hint: "Misalnya menyebut 'penipu', menyindir pihak tertentu, atau menyinggung SARA/konflik.",
+        yesPoints: 35,
+        unsurePoints: 20,
+        severity: "HIGH",
+        law: "UU ITE (Pencemaran Nama Baik, Kebencian, & Ketertiban Ruang Digital)",
+        desc: "Tuduhan tanpa bukti kuat atau serangan personal/kelompok berisiko memicu sengketa hukum atau takedown.",
+        fix: "Pastikan pernyataan berbasis fakta yang bisa dipertanggungjawabkan dan hindari label penghinaan/serangan personal."
+      },
+      {
+        id: "prohibited_activity",
+        title: "Apakah menyinggung aktivitas terlarang (judi/slot, pinjol ilegal, penipuan, barang ilegal)?",
+        hint: "Baik promosi langsung, kode/istilah samaran, maupun tautan ke layanan terkait.",
+        yesPoints: 45,
+        unsurePoints: 25,
+        severity: "HIGH",
+        law: "UU ITE & Aturan Pengawasan Konten Digital Indonesia",
+        desc: "Muatan atau promosi aktivitas terlarang merupakan prioritas penindakan dan pemblokiran konten.",
+        fix: "Hapus bagian tersebut sepenuhnya sebelum mempublikasikan konten."
+      }
+    ];
+
+    const TEXT_RULES = [
+      {
+        id: "txt-overclaim",
+        title: "[Teks] Terdeteksi frasa klaim absolut atau janji hasil",
+        law: "Aturan Promosi & Perlindungan Konsumen",
+        severity: "HIGH",
+        points: 20,
+        pattern: /\b(100% aman|tanpa efek samping|pasti sembuh|cuan pasti|bebas risiko|tanpa risiko|dijamin profit|auto kaya|obat ajaib)\b/i,
+        desc: "Frasa klaim mutlak pada teks sering memicu peringatan kepatuhan iklan atau moderasi platform.",
+        fix: "Ganti dengan pernyataan proporsional sesuai fakta dan sertakan syarat atau risiko yang relevan."
+      },
+      {
+        id: "txt-contact-leak",
+        title: "[Teks] Terdeteksi format nomor HP atau deretan angka sensitif",
+        law: "UU Pelindungan Data Pribadi (UU PDP)",
+        severity: "MEDIUM",
+        points: 20,
+        pattern: /(?:(?:\+62|62|0)8\d[\d\s-]{7,13}|\b\d{16}\b)/,
+        desc: "Ditemukan pola yang menyerupai nomor ponsel (termasuk variasi spasi/tanda hubung) atau angka 16 digit seperti NIK/kartu.",
+        fix: "Hapus atau samarkan nomor kontak dan angka sensitif sebelum dipublikasikan."
+      },
+      {
+        id: "txt-high-risk-promo",
+        title: "[Teks] Terdeteksi istilah promosi berisiko tinggi",
+        law: "UU ITE & Aturan Pengawasan Konten Digital",
+        severity: "HIGH",
+        points: 30,
+        pattern: /\b(slot\s*gacor|maxwin|jud[i1]|pinjol\s*ilegal|cair\s*tanpa\s*syarat|deposit\s*cepat)\b/i,
+        desc: "Teks memuat istilah yang sering terkait promosi atau layanan berisiko tinggi di ruang digital.",
+        fix: "Tinjau ulang bagian teks tersebut dan hapus muatan atau ajakan yang melanggar aturan."
+      },
+      {
+        id: "txt-unverified-promo",
+        title: "[Teks] Terdeteksi ajakan promosi/afiliasi tanpa penanda sponsor jelas",
+        law: "Etika Pariwara Indonesia & Transparansi Iklan Digital",
+        severity: "LOW",
+        points: 10,
+        pattern: /\b(cek\s*keranjang|klik\s*link\s*di\s*bio|kode\s*referral|diskon\s*khusus\s*pakai\s*kode)\b/i,
+        desc: "Ajakan transaksi atau kode referral biasanya berkaitan dengan promosi komersial atau afiliasi.",
+        fix: "Pastikan transparansi hubungan komersial/afiliasi jelas bila konten bersifat promosi."
+      }
+    ];
+
+    const CHOICES = [
+      { val: "yes", label: "Ya", activeClass: "active-yes" },
+      { val: "unsure", label: "Kurang Yakin", activeClass: "active-unsure" },
+      { val: "no", label: "Tidak", activeClass: "active-no" }
+    ];
+
+    const state = {};
+    QUESTIONS.forEach((q) => {
+      state[q.id] = "no";
+    });
+
+    const questionListEl = document.getElementById("questionList");
+    const optionalCaptionEl = document.getElementById("optionalCaption");
+    const riskBannerEl = document.getElementById("riskBanner");
+    const riskLevelTextEl = document.getElementById("riskLevelText");
+    const riskSummaryTextEl = document.getElementById("riskSummaryText");
+    const riskScoreBadgeEl = document.getElementById("riskScoreBadge");
+    const findingsContainerEl = document.getElementById("findingsContainer");
+    const copyBtnEl = document.getElementById("copyBtn");
+    const copyStatusEl = document.getElementById("copyStatus");
+
+    let latestSummaryText = "";
+
+    function syncItemChoices(qItemEl, qid) {
+      const currentVal = state[qid];
+      qItemEl.querySelectorAll(".choice-btn").forEach((btn) => {
+        const isSelected = btn.dataset.val === currentVal;
+        btn.classList.remove("active-yes", "active-no", "active-unsure");
+        if (isSelected) {
+          btn.classList.add(`active-${currentVal}`);
+        }
+        btn.setAttribute("aria-pressed", String(isSelected));
+      });
+    }
+
+    function renderQuestions() {
+      questionListEl.innerHTML = QUESTIONS.map((q) => {
+        const val = state[q.id];
+        const buttonsHtml = CHOICES.map((c) => {
+          const activeClass = val === c.val ? c.activeClass : "";
+          return `<button type="button" class="choice-btn ${activeClass}" data-qid="${q.id}" data-val="${c.val}" aria-pressed="${val === c.val}">${c.label}</button>`;
+        }).join("");
+
+        return `
+          <div class="q-item" data-q-card="${q.id}">
+            <div class="q-title">${q.title}</div>
+            <div class="q-hint">${q.hint}</div>
+            <div class="choice-group">${buttonsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      questionListEl.querySelectorAll(".choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qid = btn.dataset.qid;
+          state[qid] = btn.dataset.val;
+          const qItemEl = btn.closest(".q-item");
+          if (qItemEl) {
+            syncItemChoices(qItemEl, qid);
+          }
+          evaluate();
+        });
+      });
+    }
+
+    function buildSummaryText(levelText, score, findings) {
+      const lines = [
+        "LexGuard ID — Ringkasan Self-Check Awal",
+        `Status: ${levelText} (${score}/100)`
+      ];
+
+      if (findings.length === 0) {
+        lines.push("Temuan: Tidak ada pemicu dari jawaban atau pola teks dasar.");
+      } else {
+        lines.push(`Jumlah poin pemicu: ${findings.length}`);
+        findings.forEach((f, idx) => {
+          lines.push(`${idx + 1}. [${f.severity}] ${f.title}`);
+          lines.push(`   Rujukan: ${f.law}`);
+          lines.push(`   Saran: ${f.fix}`);
+        });
+      }
+
+      lines.push("Catatan: Indikator awal mandiri, bukan nasihat hukum resmi.");
+      return lines.join("\n");
+    }
+
+    function evaluate() {
+      const findings = [];
+      let totalScore = 0;
+
+      for (const q of QUESTIONS) {
+        const ans = state[q.id];
+        if (ans === "yes" || ans === "unsure") {
+          const pts = ans === "yes" ? q.yesPoints : q.unsurePoints;
+          const sev = ans === "unsure" && q.severity === "HIGH" ? "MEDIUM" : q.severity;
+          totalScore += pts;
+          findings.push({
+            title: `${ans === "unsure" ? "[Perlu dicek] " : ""}${q.title.replace(/\?$/, "")}`,
+            law: q.law,
+            severity: sev,
+            desc: q.desc,
+            fix: q.fix
+          });
+        }
+      }
+
+      const captionText = optionalCaptionEl.value.trim();
+      if (captionText) {
+        for (const tr of TEXT_RULES) {
+          if (tr.pattern.test(captionText)) {
+            totalScore += tr.points;
+            findings.push({
+              title: tr.title,
+              law: tr.law,
+              severity: tr.severity,
+              desc: tr.desc,
+              fix: tr.fix
+            });
+          }
+        }
+      }
+
+      const score = Math.min(100, totalScore);
+      riskScoreBadgeEl.textContent = `Indikator: ${score}/100`;
+
+      let levelText = "Indikator Rendah";
+      if (score >= 45 || findings.some((f) => f.severity === "HIGH")) {
+        levelText = "Indikator Tinggi — Cek Ulang Sebelum Tayang";
+        riskBannerEl.className = "risk-banner high";
+        riskLevelTextEl.textContent = levelText;
+        riskSummaryTextEl.textContent = `Ada ${findings.length} poin pemicu yang perlu ditinjau ulang.`;
+      } else if (findings.length > 0) {
+        levelText = "Indikator Menengah — Perlu Penyesuaian Ringan";
+        riskBannerEl.className = "risk-banner medium";
+        riskLevelTextEl.textContent = levelText;
+        riskSummaryTextEl.textContent = `Ada ${findings.length} catatan awal yang disarankan untuk dicek.`;
+      } else {
+        riskBannerEl.className = "risk-banner low";
+        riskLevelTextEl.textContent = levelText;
+        riskSummaryTextEl.textContent = "Tidak ada pemicu dari jawaban atau pola teks dasar yang terdeteksi.";
+      }
+
+      latestSummaryText = buildSummaryText(levelText, score, findings);
+
+      if (findings.length === 0) {
+        findingsContainerEl.innerHTML = `
+          <div class="finding-card LOW">
+            <div class="finding-head">
+              <span class="finding-title">Belum Ada Pemicu Terdeteksi</span>
+              <span class="sev-tag">LOW</span>
+            </div>
+            <p class="finding-desc">Semua jawaban bernilai "Tidak" dan pola teks dasar tidak terpicu. Tetap periksa konteks konten akhir sebelum publikasi.</p>
+          </div>
+        `;
+        return;
+      }
+
+      findingsContainerEl.innerHTML = findings.map((f) => `
+        <article class="finding-card ${f.severity}">
+          <div class="finding-head">
+            <span class="finding-title">${f.title}</span>
+            <span class="sev-tag">${f.severity}</span>
+          </div>
+          <div class="law-ref">Rujukan: ${f.law}</div>
+          <p class="finding-desc">${f.desc}</p>
+          <div class="finding-fix"><strong>Saran:</strong> ${f.fix}</div>
+        </article>
+      `).join("");
+    }
+
+    async function copySummary() {
+      if (!latestSummaryText) return;
+      let copied = false;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(latestSummaryText);
+          copied = true;
+        } catch (_) {
+          copied = false;
+        }
+      }
+
+      if (!copied) {
+        const helper = document.createElement("textarea");
+        helper.value = latestSummaryText;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch (_) {
+          copied = false;
+        }
+        document.body.removeChild(helper);
+      }
+
+      copyStatusEl.textContent = copied
+        ? "Ringkasan tersalin ke clipboard."
+        : "Gagal menyalin otomatis, silakan blok teks secara manual.";
+    }
+
+    document.getElementById("evalBtn").addEventListener("click", evaluate);
+    optionalCaptionEl.addEventListener("input", evaluate);
+    copyBtnEl.addEventListener("click", copySummary);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      QUESTIONS.forEach((q) => {
+        state[q.id] = "no";
+        const cardEl = questionListEl.querySelector(`[data-q-card="${q.id}"]`);
+        if (cardEl) {
+          syncItemChoices(cardEl, q.id);
+        }
+      });
+      optionalCaptionEl.value = "";
+      copyStatusEl.textContent = "";
+      evaluate();
+    });
+
+    renderQuestions();
+    evaluate();
+  </script>
+</body>
+</html>
