@@ -2,7 +2,7 @@
 
 A lightweight, browser-based self-check tool designed to help content creators quickly review drafts for potential regulatory or platform compliance risks before publishing.
 
-**Live Demo:** `https://<username-kamu>.github.io/lexguard-id/`
+**Live Demo:** [Here](https://liyawork.github.io/lexguard-idn/)
 
 ## Overview
 
@@ -18,7 +18,7 @@ LexGuard ID runs completely client-side with zero external API calls or backend 
 
 ## Usage
 
-1. Open the [Live Demo](https://<username-kamu>.github.io/lexguard-id/) (or open `index.html` directly in any modern browser).
+1. Open the [Live Demo](https://liyawork.github.io/lexguard-idn/) (or open `index.html` directly in any modern browser).
 2. Answer the quick self-check questions based on your content (video, visual, or text).
 3. *(Optional)* Expand the text checker section and paste your caption or script to run basic keyword and number pattern checks.
 4. Review the preliminary findings and suggestions, or click **Salin Ringkasan** to copy the report.
